@@ -654,6 +654,7 @@ function renderReport() {
       el("div", {}, "Results for ", el("b", {}, state.label), ` · scanned at ${time}`),
       el("div", { class: "actions" },
         el("button", { type: "button", onclick: () => download(`scan-report-${stamp()}.html`, htmlReport(), "text/html") }, "Export HTML report"),
+        el("button", { type: "button", onclick: viewJson }, "View JSON report"),
         el("button", { type: "button", onclick: () => download(`scan-report-${stamp()}.json`, jsonReport(), "application/json") }, "Export JSON"))),
     el("div", { class: "tiles" },
       tile("Files scanned", r.files.length),
@@ -1128,6 +1129,12 @@ function barChart(t) {
 /* ================================ export ================================= */
 const stamp = () => { const d = state.scannedAt; const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
+
+function viewJson() {
+  const url = URL.createObjectURL(new Blob([jsonReport()], { type: "application/json" }));
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));

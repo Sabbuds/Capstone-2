@@ -152,7 +152,13 @@ async function main() {
       assert.ok(result.text.includes('\r\n'));
       assert.ok(!/(?<!\r)\n/.test(result.text));
     });
-    await check('JSON and HTML exports describe proposals', async () => {
+    await check('JSON viewing and exports describe proposals', async () => {
+      const pending = page.waitForEvent('popup');
+      await page.getByRole('button', { name: 'View JSON report', exact: true }).click();
+      const jsonPage = await pending;
+      const viewed = JSON.parse(await jsonPage.locator('body').innerText());
+      assert.equal(viewed.summary.repairProposals, 2);
+      await jsonPage.close();
       const json = JSON.parse((await download(page, 'Export JSON')).text);
       assert.equal(json.summary.repairProposals, 2);
       assert.equal(json.findings.filter(f => f.status === 'proposed').length, 2);
